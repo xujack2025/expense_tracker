@@ -1,6 +1,7 @@
+import 'package:flutter/material.dart';
+
 import 'package:expense_tracker/domain/entities/expense_entity.dart';
 import 'package:expense_tracker/domain/repositories/expense_repository.dart';
-import 'package:flutter/material.dart';
 
 class ExpenseProvider extends ChangeNotifier {
   final ExpenseRepository _repository;
@@ -34,7 +35,8 @@ class ExpenseProvider extends ChangeNotifier {
   Map<DateTime, List<ExpenseEntity>> get groupExpensesByDate {
     Map<DateTime, List<ExpenseEntity>> data = {};
     for (var expense in _expenses) {
-      DateTime date = DateTime(expense.date.year, expense.date.month, expense.date.day);
+      DateTime date =
+          DateTime(expense.date.year, expense.date.month, expense.date.day);
       if (data[date] == null) {
         data[date] = [];
       }

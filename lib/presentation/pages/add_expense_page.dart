@@ -1,7 +1,8 @@
-import 'package:expense_tracker/domain/entities/expense_entity.dart';
-import 'package:expense_tracker/presentation/providers/expense_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import 'package:expense_tracker/domain/entities/expense_entity.dart';
+import 'package:expense_tracker/presentation/providers/expense_provider.dart';
 
 class AddExpensePage extends StatefulWidget {
   final ExpenseEntity? expense;
@@ -25,7 +26,8 @@ class _AddExpensePageState extends State<AddExpensePage> {
     if (widget.expense != null) {
       _selectedType = widget.expense!.type;
       _titleController.text = widget.expense!.title;
-      _amountController.text = (widget.expense!.amountInCents / 100).toStringAsFixed(2);
+      _amountController.text =
+          (widget.expense!.amountInCents / 100).toStringAsFixed(2);
       _descController.text = widget.expense!.description;
       _selectedDate = widget.expense!.date;
     }
@@ -69,7 +71,8 @@ class _AddExpensePageState extends State<AddExpensePage> {
       final updatedExpense = ExpenseEntity(
         id: widget.expense!.id,
         title: title.isEmpty
-            ? (_selectedType!.name[0].toUpperCase() + _selectedType!.name.substring(1))
+            ? (_selectedType!.name[0].toUpperCase() +
+                _selectedType!.name.substring(1))
             : title,
         amountInCents: (amountDouble * 100).toInt(),
         description: _descController.text.trim(),
@@ -80,7 +83,8 @@ class _AddExpensePageState extends State<AddExpensePage> {
     } else {
       final newExpense = ExpenseEntity(
         title: title.isEmpty
-            ? (_selectedType!.name[0].toUpperCase() + _selectedType!.name.substring(1))
+            ? (_selectedType!.name[0].toUpperCase() +
+                _selectedType!.name.substring(1))
             : title,
         amountInCents: (amountDouble * 100).toInt(),
         description: _descController.text.trim(),
@@ -128,7 +132,8 @@ class _AddExpensePageState extends State<AddExpensePage> {
                 items: ExpenseType.values.map((type) {
                   return DropdownMenuItem(
                     value: type,
-                    child: Text(type.name[0].toUpperCase() + type.name.substring(1)),
+                    child: Text(
+                        type.name[0].toUpperCase() + type.name.substring(1)),
                   );
                 }).toList(),
                 onChanged: (value) {
@@ -139,14 +144,14 @@ class _AddExpensePageState extends State<AddExpensePage> {
               ),
               TextField(
                 controller: _titleController,
-                decoration:
-                    const InputDecoration(labelText: "Note", hintText: 'Enter Note'),
+                decoration: const InputDecoration(
+                    labelText: "Note", hintText: 'Enter Note'),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: _amountController,
-                decoration:
-                    const InputDecoration(labelText: "Amount (RM)", prefixText: "RM "),
+                decoration: const InputDecoration(
+                    labelText: "Amount (RM)", prefixText: "RM "),
                 keyboardType: TextInputType.numberWithOptions(decimal: true),
               ),
               const SizedBox(height: 16),
@@ -165,7 +170,8 @@ class _AddExpensePageState extends State<AddExpensePage> {
                 ),
                 onTap: _pickDate,
                 tileColor: Colors.grey[200],
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8)),
               ),
               const SizedBox(height: 16),
               ElevatedButton(onPressed: _onSubmit, child: const Text("Confirm"))

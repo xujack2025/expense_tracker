@@ -1,6 +1,7 @@
-import 'package:expense_tracker/domain/entities/expense_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
+
+import 'package:expense_tracker/domain/entities/expense_entity.dart';
 
 class ExpenseSlideableTile extends StatelessWidget {
   final ExpenseEntity expense;
@@ -8,7 +9,10 @@ class ExpenseSlideableTile extends StatelessWidget {
   final VoidCallback onDelete;
 
   const ExpenseSlideableTile(
-      {super.key, required this.expense, required this.onEdit, required this.onDelete});
+      {super.key,
+      required this.expense,
+      required this.onEdit,
+      required this.onDelete});
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +45,8 @@ class ExpenseSlideableTile extends StatelessWidget {
         subtitle: Text(expense.description),
         trailing: Text(
           "RM ${(expense.amountInCents / 100).toStringAsFixed(2)}",
-          style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.redAccent),
+          style: const TextStyle(
+              fontWeight: FontWeight.bold, color: Colors.redAccent),
         ),
       ),
     );

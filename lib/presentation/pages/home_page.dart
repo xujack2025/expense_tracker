@@ -1,9 +1,10 @@
-import 'package:expense_tracker/presentation/pages/add_expense_page.dart';
-import 'package:expense_tracker/presentation/providers/expense_provider.dart';
-import 'package:expense_tracker/presentation/widgets/expense_slideable_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
+import 'package:expense_tracker/presentation/providers/expense_provider.dart';
+import 'package:expense_tracker/presentation/widgets/expense_slideable_tile.dart';
+import 'package:expense_tracker/presentation/pages/add_expense_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -11,7 +12,8 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final expenses = context.watch<ExpenseProvider>().expenses;
-    final groupExpensesByDate = context.watch<ExpenseProvider>().groupExpensesByDate;
+    final groupExpensesByDate =
+        context.watch<ExpenseProvider>().groupExpensesByDate;
     final sortedExpensesByDate = groupExpensesByDate.keys.toList()
       ..sort((a, b) => b.compareTo(a));
 
@@ -32,7 +34,8 @@ class HomePage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
                         color: Colors.grey[100],
                         width: double.infinity,
                         child: Row(
@@ -54,7 +57,8 @@ class HomePage extends StatelessWidget {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => AddExpensePage(expense: expense),
+                                builder: (context) =>
+                                    AddExpensePage(expense: expense),
                                 fullscreenDialog: true,
                               ),
                             );
@@ -73,7 +77,8 @@ class HomePage extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                  builder: (context) => const AddExpensePage(), fullscreenDialog: true),
+                  builder: (context) => const AddExpensePage(),
+                  fullscreenDialog: true),
             );
           },
           child: const Icon(Icons.add),
