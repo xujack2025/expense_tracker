@@ -1,3 +1,4 @@
+import 'package:expense_tracker/presentation/widgets/expense_textfield.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -26,8 +27,7 @@ class _AddExpensePageState extends State<AddExpensePage> {
     if (widget.expense != null) {
       _selectedType = widget.expense!.type;
       _titleController.text = widget.expense!.title;
-      _amountController.text =
-          (widget.expense!.amountInCents / 100).toStringAsFixed(2);
+      _amountController.text = (widget.expense!.amountInCents / 100).toStringAsFixed(2);
       _descController.text = widget.expense!.description;
       _selectedDate = widget.expense!.date;
     }
@@ -71,8 +71,7 @@ class _AddExpensePageState extends State<AddExpensePage> {
       final updatedExpense = ExpenseEntity(
         id: widget.expense!.id,
         title: title.isEmpty
-            ? (_selectedType!.name[0].toUpperCase() +
-                _selectedType!.name.substring(1))
+            ? (_selectedType!.name[0].toUpperCase() + _selectedType!.name.substring(1))
             : title,
         amountInCents: (amountDouble * 100).toInt(),
         description: _descController.text.trim(),
@@ -83,8 +82,7 @@ class _AddExpensePageState extends State<AddExpensePage> {
     } else {
       final newExpense = ExpenseEntity(
         title: title.isEmpty
-            ? (_selectedType!.name[0].toUpperCase() +
-                _selectedType!.name.substring(1))
+            ? (_selectedType!.name[0].toUpperCase() + _selectedType!.name.substring(1))
             : title,
         amountInCents: (amountDouble * 100).toInt(),
         description: _descController.text.trim(),
@@ -117,49 +115,30 @@ class _AddExpensePageState extends State<AddExpensePage> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(widget.expense == null ? "Add Expense" : "Edit Expense"),
+          elevation: 0,
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                "Select Category",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-              DropdownButton<ExpenseType>(
-                value: _selectedType,
-                hint: const Text("Choose a category"),
-                items: ExpenseType.values.map((type) {
-                  return DropdownMenuItem(
-                    value: type,
-                    child: Text(
-                        type.name[0].toUpperCase() + type.name.substring(1)),
-                  );
-                }).toList(),
-                onChanged: (value) {
-                  setState(() {
-                    _selectedType = value;
-                  });
-                },
-              ),
-              TextField(
+              ExpenseTextField(
                 controller: _titleController,
-                decoration: const InputDecoration(
-                    labelText: "Note", hintText: 'Enter Note'),
+                label: "Note",
+                hintText: "Enter Note",
               ),
               const SizedBox(height: 16),
-              TextField(
+              ExpenseTextField(
                 controller: _amountController,
-                decoration: const InputDecoration(
-                    labelText: "Amount (RM)", prefixText: "RM "),
+                label: "Amount (RM)",
+                prefix: "RM ",
                 keyboardType: TextInputType.numberWithOptions(decimal: true),
               ),
               const SizedBox(height: 16),
-              TextField(
+              ExpenseTextField(
                 controller: _descController,
-                decoration: const InputDecoration(
-                  labelText: "Description (optional)",
-                ),
+                label: "Description",
+                hintText: "(optional)",
               ),
               const SizedBox(height: 16),
               ListTile(
@@ -170,11 +149,45 @@ class _AddExpensePageState extends State<AddExpensePage> {
                 ),
                 onTap: _pickDate,
                 tileColor: Colors.grey[200],
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
               const SizedBox(height: 16),
-              ElevatedButton(onPressed: _onSubmit, child: const Text("Confirm"))
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    "Category",
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                  Wrap(
+                    spacing: 8,
+                    children: ExpenseType.values.map((type) {
+                      final isSelected = _selectedType == type;
+                      return ChoiceChip(
+                        selectedColor: Colors.blue,
+                        labelStyle: TextStyle(
+                          color: isSelected ? Colors.white : Colors.black,
+                        ),
+                        label: Text(type.name[0].toUpperCase() + type.name.substring(1)),
+                        selected: isSelected,
+                        onSelected: (_) {
+                          setState(() {
+                            _selectedType = type;
+                          });
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _onSubmit,
+                  child: const Text("Confirm"),
+                ),
+              ),
             ],
           ),
         ),
