@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 class AddExpensePage extends StatefulWidget {
-  const AddExpensePage({super.key});
+  final ExpenseEntity? expense;
+  const AddExpensePage({super.key, this.expense});
 
   @override
   State<AddExpensePage> createState() => _AddExpensePageState();
@@ -14,9 +15,21 @@ class _AddExpensePageState extends State<AddExpensePage> {
   final _titleController = TextEditingController();
   final _amountController = TextEditingController();
   final _descController = TextEditingController();
-  final DateTime _selectedDate = DateTime.now();
+  DateTime _selectedDate = DateTime.now();
 
   ExpenseType? _selectedType;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.expense != null) {
+      _selectedType = widget.expense!.type;
+      _titleController.text = widget.expense!.title;
+      _amountController.text = (widget.expense!.amountInCents / 100).toStringAsFixed(2);
+      _descController.text = widget.expense!.description;
+      _selectedDate = widget.expense!.date;
+    }
+  }
 
   @override
   void dispose() {
@@ -29,6 +42,13 @@ class _AddExpensePageState extends State<AddExpensePage> {
   void _onSubmit() {
     final title = _titleController.text.trim();
     final amountText = _amountController.text.trim();
+
+    if (_selectedType == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please select an expense type!")),
+      );
+      return;
+    }
 
     if (amountText.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -45,13 +65,6 @@ class _AddExpensePageState extends State<AddExpensePage> {
       return;
     }
 
-    if (_selectedType == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please select an expense type!")),
-      );
-      return;
-    }
-
     final newExpense = ExpenseEntity(
       title: title.isEmpty
           ? (_selectedType!.name[0].toUpperCase() + _selectedType!.name.substring(1))
@@ -62,8 +75,37 @@ class _AddExpensePageState extends State<AddExpensePage> {
       type: _selectedType!,
     );
 
-    context.read<ExpenseProvider>().add(newExpense);
+    final updatedExpense = ExpenseEntity(
+      id: widget.expense!.id,
+      title: title.isEmpty
+          ? (_selectedType!.name[0].toUpperCase() + _selectedType!.name.substring(1))
+          : title,
+      amountInCents: (amountDouble * 100).toInt(),
+      description: _descController.text.trim(),
+      date: _selectedDate,
+      type: _selectedType!,
+    );
+
+    if (widget.expense != null) {
+      context.read<ExpenseProvider>().update(updatedExpense);
+    } else {
+      context.read<ExpenseProvider>().add(newExpense);
+    }
     Navigator.pop(context);
+  }
+
+  Future<void> _pickDate() async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(DateTime.now().year - 50),
+      lastDate: DateTime(DateTime.now().year + 50),
+    );
+    if (picked != null && picked != _selectedDate) {
+      setState(() {
+        _selectedDate = picked;
+      });
+    }
   }
 
   @override
@@ -72,9 +114,9 @@ class _AddExpensePageState extends State<AddExpensePage> {
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         appBar: AppBar(
-          title: const Text("Add Expense"),
+          title: Text(widget.expense == null ? "Add Expense" : "Edit Expense"),
         ),
-        body: Padding(
+        body: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
           child: Column(
             children: [
@@ -116,8 +158,19 @@ class _AddExpensePageState extends State<AddExpensePage> {
                   labelText: "Description (optional)",
                 ),
               ),
-              const Spacer(),
-              FilledButton(onPressed: _onSubmit, child: const Text("Add Expense"))
+              const SizedBox(height: 16),
+              ListTile(
+                title: Text(
+                    "Date: ${_selectedDate.year}-${_selectedDate.month}-${_selectedDate.day}"),
+                trailing: const Icon(
+                  Icons.calendar_today,
+                ),
+                onTap: _pickDate,
+                tileColor: Colors.grey[200],
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(onPressed: _onSubmit, child: const Text("Confirm"))
             ],
           ),
         ),

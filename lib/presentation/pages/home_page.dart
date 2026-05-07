@@ -1,5 +1,6 @@
 import 'package:expense_tracker/presentation/pages/add_expense_page.dart';
 import 'package:expense_tracker/presentation/providers/expense_provider.dart';
+import 'package:expense_tracker/presentation/widgets/expense_slideable_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -22,10 +23,20 @@ class HomePage extends StatelessWidget {
                 itemCount: expenses.length,
                 itemBuilder: (context, index) {
                   final expense = expenses[index];
-                  return ListTile(
-                    title: Text(expense.title),
-                    subtitle:
-                        Text("RM ${(expense.amountInCents / 100).toStringAsFixed(2)}"),
+                  return ExpenseSlideableTile(
+                    expense: expense,
+                    onEdit: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => AddExpensePage(expense: expense),
+                          fullscreenDialog: true,
+                        ),
+                      );
+                    },
+                    onDelete: () {
+                      context.read<ExpenseProvider>().delete(expense.id);
+                    },
                   );
                 },
               ),
