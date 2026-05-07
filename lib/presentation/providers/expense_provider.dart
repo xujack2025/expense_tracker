@@ -30,4 +30,20 @@ class ExpenseProvider extends ChangeNotifier {
   Future<void> delete(int id) async {
     await _repository.deleteExpense(id);
   }
+
+  Map<DateTime, List<ExpenseEntity>> get groupExpensesByDate {
+    Map<DateTime, List<ExpenseEntity>> data = {};
+    for (var expense in _expenses) {
+      DateTime date = DateTime(expense.date.year, expense.date.month, expense.date.day);
+      if (data[date] == null) {
+        data[date] = [];
+      }
+      data[date]!.add(expense);
+    }
+    return data;
+  }
+
+  double getTotalForDate(List<ExpenseEntity> dayExpenses) {
+    return dayExpenses.fold(0, (sum, item) => sum + (item.amountInCents / 100));
+  }
 }

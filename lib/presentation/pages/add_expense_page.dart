@@ -65,30 +65,28 @@ class _AddExpensePageState extends State<AddExpensePage> {
       return;
     }
 
-    final newExpense = ExpenseEntity(
-      title: title.isEmpty
-          ? (_selectedType!.name[0].toUpperCase() + _selectedType!.name.substring(1))
-          : title,
-      amountInCents: (amountDouble * 100).toInt(),
-      description: _descController.text.trim(),
-      date: _selectedDate,
-      type: _selectedType!,
-    );
-
-    final updatedExpense = ExpenseEntity(
-      id: widget.expense!.id,
-      title: title.isEmpty
-          ? (_selectedType!.name[0].toUpperCase() + _selectedType!.name.substring(1))
-          : title,
-      amountInCents: (amountDouble * 100).toInt(),
-      description: _descController.text.trim(),
-      date: _selectedDate,
-      type: _selectedType!,
-    );
-
     if (widget.expense != null) {
+      final updatedExpense = ExpenseEntity(
+        id: widget.expense!.id,
+        title: title.isEmpty
+            ? (_selectedType!.name[0].toUpperCase() + _selectedType!.name.substring(1))
+            : title,
+        amountInCents: (amountDouble * 100).toInt(),
+        description: _descController.text.trim(),
+        date: _selectedDate,
+        type: _selectedType!,
+      );
       context.read<ExpenseProvider>().update(updatedExpense);
     } else {
+      final newExpense = ExpenseEntity(
+        title: title.isEmpty
+            ? (_selectedType!.name[0].toUpperCase() + _selectedType!.name.substring(1))
+            : title,
+        amountInCents: (amountDouble * 100).toInt(),
+        description: _descController.text.trim(),
+        date: _selectedDate,
+        type: _selectedType!,
+      );
       context.read<ExpenseProvider>().add(newExpense);
     }
     Navigator.pop(context);
